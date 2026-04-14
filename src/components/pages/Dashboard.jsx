@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../store/useStore';
 import { wpApi, usageApi } from '../../utils/apiClient';
+import { Skeleton, StatsCardSkeleton, PlanCardSkeleton } from '../Skeleton';
+import { PLAN_DETAILS, getPlanById } from '../../config/plans';
 
 export default function Dashboard() {
   const activeSiteId = useStore((s) => s.activeSiteId);
@@ -34,7 +36,7 @@ export default function Dashboard() {
 
   if (!activeSiteId && sites.length === 0) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[60vh]">
+      <div className="p-4 sm:p-6 flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="h-16 w-16 mx-auto mb-4 bg-indigo-100 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center">
             <svg className="h-8 w-8 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,7 +46,7 @@ export default function Dashboard() {
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No WordPress Site Connected</h2>
           <p className="text-slate-500 dark:text-slate-400 mb-6">Add your first WordPress site to get started</p>
           <Link
-            to="/settings"
+            to="/app/settings"
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition"
           >
             Add Site
@@ -54,7 +56,7 @@ export default function Dashboard() {
     );
   }
 
-  const planName = usage?.plan ? usage.plan.charAt(0).toUpperCase() + usage.plan.slice(1) : 'Basic';
+  const planName = usage?.plan ? getPlanById(usage.plan).name : 'Basic';
   const rowsUsed = usage?.usage?.rowsUpdated || 0;
   const rowsLimit = usage?.limits?.rowsPerMonth || 50;
   const aiUsed = usage?.usage?.aiCalls || 0;
@@ -68,8 +70,8 @@ export default function Dashboard() {
   const showUpgradeWarning = rowsPercent >= 80 || aiPercent >= 80 || (rowsLimit !== -1 && rowsUsed >= rowsLimit) || (aiLimit !== -1 && aiUsed >= aiLimit);
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Dashboard</h1>
+    <div className="p-4 sm:p-6">
+      <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-6">Dashboard</h1>
 
       {showUpgradeWarning && (
         <div className="mb-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
@@ -86,7 +88,7 @@ export default function Dashboard() {
                   : "You're approaching your usage limits!"}
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-300 mt-0.5">
-                Upgrade to Pro for more: 500 rows/month, 200 AI calls/month, 5 sites.
+                Upgrade to Pro for more: {getPlanById('pro').features[1]}, {getPlanById('pro').features[2]}.
               </p>
               <Link
                 to="/settings"
@@ -100,128 +102,155 @@ export default function Dashboard() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link to="/acf" className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition cursor-pointer block">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Total Pages</p>
-          <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
-            {loading ? '...' : stats.pages}
-          </p>
-        </Link>
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Total Posts</p>
-          <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
-            {loading ? '...' : stats.posts}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Media Items</p>
-          <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
-            {loading ? '...' : stats.media}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Rows This Month</p>
-          <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
-            {loadingUsage ? '...' : rowsUsed}
-          </p>
-        </div>
+        {loading ? (
+          <>
+            <StatsCardSkeleton />
+            <StatsCardSkeleton />
+            <StatsCardSkeleton />
+            <StatsCardSkeleton />
+          </>
+        ) : (
+          <>
+            <Link to="/acf" className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition cursor-pointer block">
+              <p className="text-sm text-slate-500 dark:text-slate-400">Total Pages</p>
+              <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                {stats.pages}
+              </p>
+            </Link>
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <p className="text-sm text-slate-500 dark:text-slate-400">Total Posts</p>
+              <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                {stats.posts}
+              </p>
+            </div>
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <p className="text-sm text-slate-500 dark:text-slate-400">Media Items</p>
+              <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                {stats.media}
+              </p>
+            </div>
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <p className="text-sm text-slate-500 dark:text-slate-400">Rows This Month</p>
+              <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                {rowsUsed}
+              </p>
+            </div>
+          </>
+        )}
       </div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Current Plan</p>
-            <span className="px-2 py-0.5 text-xs font-medium bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 rounded-full">
-              {planName}
-            </span>
-          </div>
-          <div className="mt-3 space-y-3">
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-slate-600 dark:text-slate-400">Rows</span>
-                <span className={rowsPercent >= 100 ? 'text-red-600 font-medium' : rowsPercent >= 80 ? 'text-amber-600' : 'text-slate-600 dark:text-slate-400'}>
-                  {rowsUsed} / {rowsLimit === -1 ? '∞' : rowsLimit}
-                </span>
-              </div>
-              <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full rounded-full transition-all ${
-                    rowsPercent >= 100 ? 'bg-red-500' : rowsPercent >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
-                  }`}
-                  style={{ width: `${Math.min(rowsPercent, 100)}%` }}
-                />
+<div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {loadingUsage ? (
+          <>
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <Skeleton className="h-4 w-24 mb-2" />
+              <div className="space-y-3">
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-full" />
               </div>
             </div>
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-slate-600 dark:text-slate-400">AI Calls</span>
-                <span className={aiPercent >= 100 ? 'text-red-600 font-medium' : aiPercent >= 80 ? 'text-amber-600' : 'text-slate-600 dark:text-slate-400'}>
-                  {aiUsed} / {aiLimit === -1 ? '∞' : aiLimit}
+            <PlanCardSkeleton />
+            <PlanCardSkeleton />
+          </>
+        ) : (
+          <>
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm text-slate-500 dark:text-slate-400">Current Plan</p>
+                <span className="px-2 py-0.5 text-xs font-medium bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 rounded-full">
+                  {planName}
                 </span>
               </div>
-              <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full rounded-full transition-all ${
-                    aiPercent >= 100 ? 'bg-red-500' : aiPercent >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
-                  }`}
-                  style={{ width: `${Math.min(aiPercent, 100)}%` }}
-                />
+              <div className="mt-3 space-y-3">
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-600 dark:text-slate-400">Rows</span>
+                    <span className={rowsPercent >= 100 ? 'text-red-600 font-medium' : rowsPercent >= 80 ? 'text-amber-600' : 'text-slate-600 dark:text-slate-400'}>
+                      {rowsUsed} / {rowsLimit === -1 ? '∞' : rowsLimit}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div 
+                      className={`h-full rounded-full transition-all ${
+                        rowsPercent >= 100 ? 'bg-red-500' : rowsPercent >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
+                      }`}
+                      style={{ width: `${Math.min(rowsPercent, 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-600 dark:text-slate-400">AI Calls</span>
+                    <span className={aiPercent >= 100 ? 'text-red-600 font-medium' : aiPercent >= 80 ? 'text-amber-600' : 'text-slate-600 dark:text-slate-400'}>
+                      {aiUsed} / {aiLimit === -1 ? '∞' : aiLimit}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div 
+                      className={`h-full rounded-full transition-all ${
+                        aiPercent >= 100 ? 'bg-red-500' : aiPercent >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
+                      }`}
+                      style={{ width: `${Math.min(aiPercent, 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-600 dark:text-slate-400">Sites</span>
+                    <span className="text-slate-600 dark:text-slate-400">
+                      {sitesUsed} / {sitesLimit === -1 ? '∞' : sitesLimit}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div 
+                      className={`h-full rounded-full transition-all ${
+                        sitesUsed >= sitesLimit && sitesLimit !== -1 ? 'bg-red-500' : 'bg-indigo-500'
+                      }`}
+                      style={{ width: `${sitesLimit === -1 ? 0 : Math.min((sitesUsed / sitesLimit) * 100, 100)}%` }}
+                    />
+                  </div>
+                </div>
               </div>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">
+                Resets monthly
+              </p>
             </div>
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-slate-600 dark:text-slate-400">Sites</span>
-                <span className="text-slate-600 dark:text-slate-400">
-                  {sitesUsed} / {sitesLimit === -1 ? '∞' : sitesLimit}
-                </span>
-              </div>
-              <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full rounded-full transition-all ${
-                    sitesUsed >= sitesLimit && sitesLimit !== -1 ? 'bg-red-500' : 'bg-indigo-500'
-                  }`}
-                  style={{ width: `${sitesLimit === -1 ? 0 : Math.min((sitesUsed / sitesLimit) * 100, 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">
-            Resets monthly
-          </p>
-        </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm md:col-span-2">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-3">Plan Benefits</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { plan: 'Basic', rows: '50', ai: '20', sites: '1', current: planName === 'Basic' },
-              { plan: 'Pro', rows: '500', ai: '200', sites: '5', current: planName === 'Pro' },
-              { plan: 'Advance', rows: '∞', ai: '∞', sites: '∞', current: planName === 'Advance' },
-            ].map((p) => (
-              <div 
-                key={p.plan}
-                className={`p-3 rounded-lg border ${
-                  p.current 
-                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' 
-                    : 'border-slate-200 dark:border-slate-700'
-                }`}
-              >
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{p.plan}</p>
-                <p className="text-sm text-slate-900 dark:text-white mt-1">
-                  {p.rows} rows • {p.ai} AI • {p.sites} sites
-                </p>
-                {p.current && (
-                  <span className="inline-block mt-1 text-xs text-indigo-600 dark:text-indigo-400 font-medium">Current</span>
-                )}
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm md:col-span-2">
+              <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-3">Plan Benefits</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {PLAN_DETAILS.map((p) => {
+                  const planDetails = getPlanById(p.id);
+                  return (
+                    <div 
+                      key={p.id}
+                      className={`p-3 rounded-lg border ${
+                        planName === p.name 
+                          ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' 
+                          : 'border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{p.name}</p>
+                      <p className="text-sm text-slate-900 dark:text-white mt-1">
+                        {p.features[1]} • {p.features[2]}
+                      </p>
+                      {planName === p.name && (
+                        <span className="inline-block mt-1 text-xs text-indigo-600 dark:text-indigo-400 font-medium">Current</span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="mt-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">Welcome to ACF Admin</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Use the sidebar to navigate. The <Link to="/acf" className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">ACF Manager</Link> lets you bulk update WordPress ACF fields.
+          Use the sidebar to navigate. The <Link to="/app/acf" className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">ACF Manager</Link> lets you bulk update WordPress ACF fields.
         </p>
       </div>
     </div>

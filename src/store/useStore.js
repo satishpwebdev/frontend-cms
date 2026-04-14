@@ -39,6 +39,7 @@ export const useStore = create((set, get) => ({
   refreshToken: initialAuth?.refreshToken || null,
   isAuthenticated: !!initialAuth,
   loading: false,
+  initialLoading: true,
 
   sites: [],
   activeSiteId: null,
@@ -69,6 +70,8 @@ export const useStore = create((set, get) => ({
       token: null,
       refreshToken: null,
       isAuthenticated: false,
+      loading: false,
+      initialLoading: false,
       sites: [],
       activeSiteId: null,
       rows: [createEmptyRow()],
@@ -80,7 +83,7 @@ export const useStore = create((set, get) => ({
   loadProfile: async () => {
     try {
       const { data } = await authApi.getMe();
-      set({ user: data.user });
+      set({ user: data.user, initialLoading: false });
       return data;
     } catch {
       get().logout();
@@ -95,8 +98,10 @@ export const useStore = create((set, get) => ({
       if (data.sites.length > 0 && !get().activeSiteId) {
         set({ activeSiteId: data.sites[0].id });
       }
+      set({ initialLoading: false });
       return data.sites;
     } catch (err) {
+      set({ initialLoading: false });
       return [];
     }
   },

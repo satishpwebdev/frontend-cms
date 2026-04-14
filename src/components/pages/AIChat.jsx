@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { chatWithAI } from '../../utils/ai';
 import { usageApi, chatApi } from '../../utils/apiClient';
 import { useStore } from '../../store/useStore';
+import { getPlanById } from '../../config/plans';
 
 function CodeBlock({ code, language }) {
   const [copied, setCopied] = useState(false);
@@ -269,8 +270,14 @@ export default function AIChat() {
 
   return (
     <div className="flex h-[calc(100vh-57px)]">
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/30 z-20 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0 shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -287,13 +294,13 @@ export default function AIChat() {
             </div>
             <div>
               <h1 className="text-lg font-bold text-slate-900 dark:text-white">AI Assistant</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Ask anything — coding, writing, analysis, and more</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Ask anything — coding, writing, analysis, and more</p>
             </div>
           </div>
           {messages.length > 0 && (
             <button
               onClick={clearChat}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition self-start sm:self-auto"
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -303,19 +310,19 @@ export default function AIChat() {
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950">
+        <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 px-4 sm:px-6">
         {limitReached && (
-          <div className="mx-6 mt-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
+          <div className="mx-4 sm:mx-0 mt-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
             <p className="text-sm text-amber-800 dark:text-amber-200 text-center">
               AI usage limit reached.{' '}
-              <Link to="/settings" className="font-medium underline">Upgrade to Pro</Link> for 200 AI calls/month.
+              <Link to="/settings" className="font-medium underline">Upgrade to Pro</Link> for {getPlanById('pro').features[2]}.
             </p>
           </div>
         )}
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full px-6">
-            <div className="h-16 w-16 bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mb-4">
-              <svg className="h-8 w-8 text-violet-500 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="flex flex-col items-center justify-center h-full px-4 sm:px-6">
+            <div className="h-14 w-14 sm:h-16 sm:w-16 bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mb-4">
+              <svg className="h-7 w-7 sm:h-8 sm:w-8 text-violet-500 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
               </svg>
             </div>
@@ -344,10 +351,10 @@ export default function AIChat() {
             </div>
           </div>
         ) : (
-          <div className="max-w-3xl mx-auto px-6 py-6 space-y-6">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                <div className={`max-w-[90%] sm:max-w-[85%] rounded-2xl px-4 py-3 ${
                   msg.role === 'user'
                     ? 'bg-indigo-600 text-white rounded-br-md'
                     : msg.isError
@@ -380,7 +387,7 @@ export default function AIChat() {
         )}
       </div>
 
-      <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4 shrink-0">
+      <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-6 py-4 shrink-0">
         <div className="max-w-3xl mx-auto flex items-end gap-2">
           <textarea
             ref={inputRef}
@@ -390,7 +397,7 @@ export default function AIChat() {
             placeholder="Type your message..."
             rows={1}
             disabled={loading}
-            className="flex-1 px-4 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-none disabled:opacity-50 transition bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-none disabled:opacity-50 transition bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
             style={{ minHeight: '42px', maxHeight: '120px' }}
           />
           <button
@@ -403,11 +410,14 @@ export default function AIChat() {
             </svg>
           </button>
         </div>
-        <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center mt-2">Press Enter to send, Shift+Enter for new line</p>
+        <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center mt-2 hidden sm:block">Press Enter to send, Shift+Enter for new line</p>
       </div>
-    </div>
+</div>
 
-    <div className={`${sidebarOpen ? 'w-64' : 'w-0 lg:w-64'} transition-all duration-200 overflow-hidden bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col shrink-0`}>
+    <div className={`fixed lg:relative inset-y-0 right-0 z-30 ${sidebarOpen ? 'w-64' : 'w-0'} lg:w-64 transition-all duration-200 overflow-hidden bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col`}>
+      <div className="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Chat History</span>
+      </div>
       <div className="p-3 border-b border-slate-200 dark:border-slate-800">
         <button
           onClick={startNewChat}

@@ -40,7 +40,7 @@ export default function Layout() {
 
   const handleLogout = () => {
     logout();
-    navigate('/login', { replace: true });
+    navigate('/login');
   };
 
   const activeSite = sites.find((s) => s.id === activeSiteId);
@@ -124,7 +124,7 @@ export default function Layout() {
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
                   </div>
                   <button
-                    onClick={() => { setShowUserMenu(false); navigate('/settings'); }}
+                    onClick={() => { setShowUserMenu(false); navigate('/app/settings'); }}
                     className="w-full text-left px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                   >
                     Settings

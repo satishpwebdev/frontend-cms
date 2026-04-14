@@ -1,16 +1,18 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/useStore';
 
 const menuItems = [
-  { label: 'Dashboard', path: '/', icon: 'dashboard' },
-  { label: 'ACF Manager', path: '/acf', icon: 'acf' },
-  { label: 'Pages', path: '/pages', icon: 'pages' },
-  { label: 'Posts', path: '/posts', icon: 'posts' },
-  { label: 'Media', path: '/media', icon: 'media' },
-  { label: 'Analytics', path: '/analytics', icon: 'analytics' },
-  { label: 'AI Assistant', path: '/ai', icon: 'ai' },
-  { label: 'Settings', path: '/settings', icon: 'settings' },
-  { label: 'Admin', path: '/admin', icon: 'admin', adminOnly: true },
+  { label: 'Dashboard', path: '/app', icon: 'dashboard' },
+  { label: 'ACF Manager', path: '/app/acf', icon: 'acf' },
+  { label: 'Create New', path: '/app/create', icon: 'create', isDropdown: true },
+  { label: 'Pages', path: '/app/pages', icon: 'pages' },
+  { label: 'Posts', path: '/app/posts', icon: 'posts' },
+  { label: 'Media', path: '/app/media', icon: 'media' },
+  { label: 'Analytics', path: '/app/analytics', icon: 'analytics' },
+  { label: 'AI Assistant', path: '/app/ai', icon: 'ai' },
+  { label: 'Settings', path: '/app/settings', icon: 'settings' },
+  { label: 'Admin', path: '/app/admin', icon: 'admin', adminOnly: true },
 ];
 
 const icons = {
@@ -61,12 +63,28 @@ const icons = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
     </svg>
   ),
+  create: (
+    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
+    </svg>
+  ),
 };
 
 export default function Sidebar({ isDesktop, desktopCollapsed, mobileOpen, onClose }) {
   const clearAuth = useStore((s) => s.clearAuth);
   const user = useStore((s) => s.user);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const handleDropdownClick = (path) => {
+    const fullPath = path.includes('?') 
+      ? `/app${path}` 
+      : `/app${path}`;
+    navigate(fullPath);
+    setDropdownOpen(false);
+    if (!isDesktop && onClose) onClose();
+  };
 
   const visibleMenuItems = menuItems.filter(item => !item.adminOnly || user?.isAdmin);
 
@@ -103,23 +121,74 @@ export default function Sidebar({ isDesktop, desktopCollapsed, mobileOpen, onClo
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto sidebar-nav">
           {visibleMenuItems.map((item) => (
             <div key={item.path} className="relative group">
-              <NavLink
-                to={item.path}
-                onClick={() => !isDesktop && onClose()}
-                className={`flex items-center rounded-lg text-sm font-medium transition ${
-                  isDesktop && desktopCollapsed ? 'px-0 py-2.5 justify-center' : 'px-3 py-2.5 gap-3'
-                } ${
-                  location.pathname === item.path
-                    ? 'bg-indigo-600 text-white'
-                    : 'hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <span className="shrink-0">{icons[item.icon]}</span>
-                {(!isDesktop || !desktopCollapsed) && (
-                  <span className="whitespace-nowrap">{item.label}</span>
-                )}
-              </NavLink>
-              {isDesktop && desktopCollapsed && (
+              {item.isDropdown ? (
+                <div className="relative">
+                  <button
+                    onClick={() => {
+                      setDropdownOpen(!dropdownOpen);
+                      if (isDesktop && desktopCollapsed) return;
+                      if (!isDesktop && onClose) onClose();
+                    }}
+                    className={`flex items-center rounded-lg text-sm font-medium transition w-full ${
+                      isDesktop && desktopCollapsed ? 'px-0 py-2.5 justify-center' : 'px-3 py-2.5 gap-3'
+                    } ${
+                      location.pathname.startsWith('/create')
+                        ? 'bg-indigo-600 text-white'
+                        : 'hover:bg-slate-800 hover:text-white'
+                    }`}
+                  >
+                    <span className="shrink-0">{icons[item.icon]}</span>
+                    {(!isDesktop || !desktopCollapsed) && (
+                      <>
+                        <span className="whitespace-nowrap flex-1 text-left">{item.label}</span>
+                        <svg className={`h-4 w-4 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </>
+                    )}
+                  </button>
+                  {dropdownOpen && (!isDesktop || !desktopCollapsed) && (
+                    <div className="mt-1 ml-3 py-1 bg-slate-800 rounded-lg border border-slate-700 shadow-lg z-50">
+                      <button
+                        onClick={() => handleDropdownClick('/create?type=post')}
+                        className="w-full px-4 py-2 text-sm text-left text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                      >
+                        New Post
+                      </button>
+                      <button
+                        onClick={() => handleDropdownClick('/create?type=page')}
+                        className="w-full px-4 py-2 text-sm text-left text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                      >
+                        New Page
+                      </button>
+                    </div>
+                  )}
+                  {isDesktop && desktopCollapsed && dropdownOpen && (
+                    <div className="absolute left-full ml-2 top-0 px-2 py-1 bg-slate-800 text-white text-xs rounded-md whitespace-nowrap z-50">
+                      <button onClick={() => handleDropdownClick('/create?type=post')} className="block hover:text-indigo-400">New Post</button>
+                      <button onClick={() => handleDropdownClick('/create?type=page')} className="block hover:text-indigo-400">New Page</button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <NavLink
+                  to={item.path}
+                  onClick={() => !isDesktop && onClose()}
+                  className={`flex items-center rounded-lg text-sm font-medium transition ${
+                    isDesktop && desktopCollapsed ? 'px-0 py-2.5 justify-center' : 'px-3 py-2.5 gap-3'
+                  } ${
+                    location.pathname === item.path
+                      ? 'bg-indigo-600 text-white'
+                      : 'hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  <span className="shrink-0">{icons[item.icon]}</span>
+                  {(!isDesktop || !desktopCollapsed) && (
+                    <span className="whitespace-nowrap">{item.label}</span>
+                  )}
+                </NavLink>
+              )}
+              {isDesktop && desktopCollapsed && !item.isDropdown && (
                 <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-slate-800 text-white text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50">
                   {item.label}
                 </div>

@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../store/useStore';
 import { wpApi } from '../../utils/apiClient';
+import { TableRowSkeleton } from '../Skeleton';
 
 export default function PagesList() {
+  const navigate = useNavigate();
   const activeSiteId = useStore((s) => s.activeSiteId);
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,12 +59,22 @@ export default function PagesList() {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+    <div className="p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
           Pages
           <span className="ml-2 text-sm font-normal text-slate-500 dark:text-slate-400">({total} total)</span>
         </h1>
+        <button
+          onClick={() => navigate('/app/create?type=page')}
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition"
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          <span className="hidden sm:inline">Add New</span>
+          <span className="sm:hidden">New</span>
+        </button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -79,11 +92,12 @@ export default function PagesList() {
         </div>
 
         {loading ? (
-          <div className="p-12 flex justify-center">
-            <svg className="animate-spin h-6 w-6 text-indigo-600" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
+          <div className="p-4 space-y-3">
+            <TableRowSkeleton />
+            <TableRowSkeleton />
+            <TableRowSkeleton />
+            <TableRowSkeleton />
+            <TableRowSkeleton />
           </div>
         ) : pages.length === 0 ? (
           <div className="p-12 text-center">

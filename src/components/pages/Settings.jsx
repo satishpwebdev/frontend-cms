@@ -1,27 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../../store/useStore';
 import { siteApi, billingApi } from '../../utils/apiClient';
-
-const PLAN_DETAILS = [
-  {
-    id: 'basic',
-    name: 'Basic',
-    price: 0,
-    features: ['1 WordPress site', '50 rows/month', '20 AI calls/month'],
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    price: 99,
-    features: ['5 WordPress sites', '500 rows/month', '200 AI calls/month'],
-  },
-  {
-    id: 'advance',
-    name: 'Advance',
-    price: 199,
-    features: ['Unlimited sites', 'Unlimited rows', 'Unlimited AI calls'],
-  },
-];
+import { Skeleton, StatsCardSkeleton, PlanCardSkeleton } from '../Skeleton';
+import { PLAN_DETAILS, getPlanDetails } from '../../config/plans';
 
 export default function Settings() {
   const user = useStore((s) => s.user);
@@ -33,6 +14,9 @@ export default function Settings() {
   const [showAddSite, setShowAddSite] = useState(false);
   const [newSite, setNewSite] = useState({ name: '', wpUrl: '', wpUsername: '', wpPassword: '' });
   const [saving, setSaving] = useState(false);
+  const [editingSite, setEditingSite] = useState(null);
+  const [editForm, setEditForm] = useState({ name: '', wpUrl: '', wpUsername: '', wpPassword: '' });
+  const [editSaving, setEditSaving] = useState(false);
 
   const [billingInfo, setBillingInfo] = useState(null);
   const [loadingBilling, setLoadingBilling] = useState(false);
@@ -95,6 +79,44 @@ export default function Settings() {
     }
   };
 
+  const handleEditSite = (site) => {
+    setEditingSite(site.id);
+    setEditForm({
+      name: site.name,
+      wpUrl: site.wpUrl,
+      wpUsername: '',
+      wpPassword: '',
+    });
+  };
+
+  const handleUpdateSite = async (e) => {
+    e.preventDefault();
+    setEditSaving(true);
+    try {
+      const updateData = {
+        name: editForm.name,
+        wpUrl: editForm.wpUrl,
+        wpUsername: editForm.wpUsername,
+        wpPassword: editForm.wpPassword,
+      };
+      if (!editForm.wpPassword) {
+        delete updateData.wpPassword;
+      }
+      if (!editForm.wpUsername) {
+        delete updateData.wpUsername;
+      }
+      await siteApi.update(editingSite, updateData);
+      await loadSites();
+      setEditingSite(null);
+      setEditForm({ name: '', wpUrl: '', wpUsername: '', wpPassword: '' });
+      addToast('success', 'Site updated successfully');
+    } catch (err) {
+      addToast('error', err.response?.data?.error || 'Failed to update site');
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
   const handleSubmitPayment = async (e) => {
     e.preventDefault();
     if (!selectedPlan || selectedPlan === 'basic') return;
@@ -119,8 +141,8 @@ export default function Settings() {
   const currentPlan = billingInfo?.subscription?.plan || 'basic';
 
   return (
-    <div className="p-6 max-w-4xl">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Settings</h1>
+    <div className="p-4 sm:p-6 max-w-4xl">
+      <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-6">Settings</h1>
 
       <div className="flex gap-1 mb-6 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
         {[
@@ -234,21 +256,100 @@ export default function Settings() {
               {sites.map((site) => (
                 <div
                   key={site.id}
-                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between"
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4"
                 >
-                  <div>
-                    <p className="font-medium text-slate-900 dark:text-white">{site.name}</p>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{site.wpUrl}</p>
-                  </div>
-                  <button
-                    onClick={() => handleDeleteSite(site.id)}
-                    className="p-2 text-slate-400 hover:text-red-500 transition"
-                    title="Delete site"
-                  >
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
+                  {editingSite === site.id ? (
+                    <form onSubmit={handleUpdateSite} className="space-y-4">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Edit Site</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Site Name</label>
+                          <input
+                            type="text"
+                            value={editForm.name}
+                            onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                            placeholder="My WordPress Site"
+                            required
+                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">WordPress URL</label>
+                          <input
+                            type="url"
+                            value={editForm.wpUrl}
+                            onChange={(e) => setEditForm({ ...editForm, wpUrl: e.target.value })}
+                            placeholder="https://example.com"
+                            required
+                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Username (leave empty to keep current)</label>
+                          <input
+                            type="text"
+                            value={editForm.wpUsername}
+                            onChange={(e) => setEditForm({ ...editForm, wpUsername: e.target.value })}
+                            placeholder="admin"
+                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Application Password (leave empty to keep current)</label>
+                          <input
+                            type="password"
+                            value={editForm.wpPassword}
+                            onChange={(e) => setEditForm({ ...editForm, wpPassword: e.target.value })}
+                            placeholder="xxxx xxxx xxxx xxxx"
+                            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setEditingSite(null)}
+                          className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={editSaving}
+                          className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition"
+                        >
+                          {editSaving ? 'Saving...' : 'Save Changes'}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-slate-900 dark:text-white">{site.name}</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">{site.wpUrl}</p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleEditSite(site)}
+                          className="p-2 text-slate-400 hover:text-indigo-500 transition"
+                          title="Edit site"
+                        >
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteSite(site.id)}
+                          className="p-2 text-slate-400 hover:text-red-500 transition"
+                          title="Delete site"
+                        >
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -281,8 +382,16 @@ export default function Settings() {
       {activeTab === 'billing' && (
         <div className="space-y-6">
           {loadingBilling ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full"></div>
+            <div className="space-y-4">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+                <Skeleton className="h-6 w-32 mb-2" />
+                <Skeleton className="h-8 w-24" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <PlanCardSkeleton />
+                <PlanCardSkeleton />
+                <PlanCardSkeleton />
+              </div>
             </div>
           ) : (
             <>

@@ -149,53 +149,53 @@ export default function TableRow({ row, isEven }) {
     );
 
   return (
-    <tr className={`transition-colors ${isEven ? 'bg-slate-50/40 dark:bg-slate-800/40' : 'bg-white dark:bg-slate-900'} hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10`}>
-      <td className="px-4 py-3">
+<tr className={`transition-colors ${isEven ? 'bg-slate-50/40 dark:bg-slate-800/40' : 'bg-white dark:bg-slate-900'} hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10`}>
+      <td className="px-2 sm:px-4 py-2 sm:py-3">
         <div className="relative">
           <input
             type="text"
             value={row.pageId || ''}
             onChange={(e) => updateRow(row.id, 'pageId', e.target.value)}
-            placeholder="Page ID"
+            placeholder="ID"
             disabled={isLoading}
-            className="w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none disabled:opacity-50 transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="w-16 sm:w-full px-2 sm:px-3 py-1.5 text-xs sm:text-sm border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none disabled:opacity-50 transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
         </div>
       </td>
       {customFields.map((fieldDef) => (
-        <td key={fieldDef.id} className="px-4 py-3">
+        <td key={fieldDef.id} className="px-2 sm:px-4 py-2 sm:py-3 min-w-[120px]">
           {renderField(fieldDef)}
         </td>
       ))}
-      <td className="px-4 py-3 align-middle">
+      <td className="px-2 sm:px-4 py-2 sm:py-3 align-middle">
         <div className="flex flex-col gap-1">
           {statusBadge}
           {row.message && row.status === 'error' && (
-            <span className="text-[10px] text-red-500 dark:text-red-400 truncate max-w-[120px]" title={row.message}>
+            <span className="text-[10px] text-red-500 dark:text-red-400 truncate max-w-[80px] sm:max-w-[120px]" title={row.message}>
               {row.message}
             </span>
           )}
         </div>
       </td>
-      <td className="px-4 py-3 align-middle">
-        <div className="flex items-center gap-1">
+      <td className="px-2 sm:px-4 py-2 sm:py-3 align-middle">
+        <div className="flex items-center gap-0.5 sm:gap-1">
           <button
             onClick={() => resetRow(row.id)}
             disabled={isLoading}
-            className="text-slate-400 dark:text-slate-500 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg p-1.5 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="text-slate-400 dark:text-slate-500 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded p-1 sm:p-1.5 disabled:opacity-30 disabled:cursor-not-allowed transition"
             title="Reset row"
           >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
           <button
             onClick={() => removeRow(row.id)}
             disabled={isLoading}
-            className="text-slate-400 dark:text-slate-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg p-1.5 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            className="text-slate-400 dark:text-slate-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded p-1 sm:p-1.5 disabled:opacity-30 disabled:cursor-not-allowed transition"
             title="Remove row"
           >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </button>

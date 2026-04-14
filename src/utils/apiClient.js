@@ -76,6 +76,11 @@ export const wpApi = {
   getPages: (siteId, params) => api.get('/wp/pages', { params: { siteId, ...params } }),
   getPosts: (siteId, params) => api.get('/wp/posts', { params: { siteId, ...params } }),
   getStats: (siteId) => api.get('/wp/stats', { params: { siteId } }),
+  createPost: (siteId, data) => api.post('/wp/create-post', { siteId, ...data }),
+  createPage: (siteId, data) => api.post('/wp/create-page', { siteId, ...data }),
+  getCategories: (siteId) => api.get('/wp/categories', { params: { siteId } }),
+  getTags: (siteId) => api.get('/wp/tags', { params: { siteId } }),
+  getMedia: (siteId, params) => api.get('/wp/media', { params: { siteId, ...params } }),
 };
 
 export const billingApi = {

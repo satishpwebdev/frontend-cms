@@ -1,12 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../../store/useStore';
 import { adminApi } from '../../utils/apiClient';
-
-const PLAN_DETAILS = {
-  basic: { name: 'Basic', price: 0 },
-  pro: { name: 'Pro', price: 99 },
-  advance: { name: 'Advance', price: 199 },
-};
+import { PLAN_DETAILS, getPlanById } from '../../config/plans';
 
 export default function Admin() {
   const user = useStore((s) => s.user);
@@ -80,7 +75,7 @@ export default function Admin() {
 
   if (!user?.isAdmin) {
     return (
-      <div className="p-6 max-w-4xl">
+      <div className="p-4 sm:p-6 max-w-4xl">
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
           <h2 className="text-lg font-semibold text-red-800 dark:text-red-200">Access Denied</h2>
           <p className="text-sm text-red-600 dark:text-red-400 mt-1">You do not have admin privileges.</p>
@@ -92,9 +87,9 @@ export default function Admin() {
   const pendingPayments = payments.filter(p => p.status === 'pending');
 
   return (
-    <div className="p-6 max-w-6xl">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Admin Panel</h1>
+    <div className="p-4 sm:p-6 max-w-6xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Admin Panel</h1>
         <span className="px-3 py-1 text-xs font-medium bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 rounded-full">
           Admin
         </span>
@@ -168,7 +163,7 @@ export default function Admin() {
                         </span>
                       </div>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Plan: <span className="font-medium text-slate-700 dark:text-slate-300">{PLAN_DETAILS[payment.plan]?.name}</span>
+                        Plan: <span className="font-medium text-slate-700 dark:text-slate-300">{getPlanById(payment.plan).name}</span>
                         {' | '}
                         Amount: <span className="font-medium text-emerald-600">₹{payment.amount}</span>
                       </p>
@@ -238,9 +233,11 @@ export default function Admin() {
                           onChange={(e) => handleUpdatePlan(u.id, e.target.value)}
                           className="px-2 py-1 text-sm rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                         >
-                          <option value="basic">Basic (Free)</option>
-                          <option value="pro">Pro (₹99)</option>
-                          <option value="advance">Advance (₹199)</option>
+                          {PLAN_DETAILS.map((plan) => (
+                            <option key={plan.id} value={plan.id}>
+                              {plan.name} ({plan.price === 0 ? 'Free' : `₹${plan.price}`})
+                            </option>
+                          ))}
                         </select>
                       </td>
                       <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
